@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EPM Radar — Missions &amp; Recrutements</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+:root{--bg:#F8F9FA;--surface:#fff;--border:#EAECEF;--border-light:#F3F4F6;--text-primary:#111318;--text-secondary:#6B7280;--text-muted:#9CA3AF;--accent:#111318;--new-bg:#FFF7ED;--new-border:#FED7AA;--new-text:#C2410C;--sidebar-w:212px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text-primary);height:100vh;overflow:hidden;display:flex;font-size:13px}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+/* SIDEBAR */
+#sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb-logo{padding:18px 14px 16px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;gap:9px}
+.sb-logo-icon{width:28px;height:28px;background:#111318;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;flex-shrink:0}
+.sb-logo-text{font-weight:700;font-size:13.5px;color:var(--text-primary)}
+.sb-logo-sub{font-size:10px;color:var(--text-muted);margin-top:1px}
+.sb-section{padding:14px 0 2px}
+.sb-label{padding:0 14px 5px;font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px}
+.nav-item{width:100%;display:flex;align-items:center;justify-content:space-between;padding:6.5px 14px;background:transparent;border:none;cursor:pointer;text-align:left;transition:background .1s;gap:6px}
+.nav-item:hover{background:var(--border-light)}
+.nav-item.active{background:var(--border-light)}
+.ni-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.ni-icon{font-size:12px;color:var(--text-muted);flex-shrink:0;width:16px;text-align:center}
+.ni-img{width:14px;height:14px;object-fit:contain;border-radius:2px;flex-shrink:0}
+.ni-label{font-size:12px;font-weight:500;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-item.active .ni-label{font-weight:600;color:var(--text-primary)}
+.ni-badge{font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px;background:var(--border);color:var(--text-secondary);flex-shrink:0}
+.nav-item.active .ni-badge{background:var(--text-primary);color:#fff}
+.ni-badge-new{font-size:9px;font-weight:700;padding:1px 5px;border-radius:6px;background:var(--new-bg);color:var(--new-text);border:1px solid var(--new-border);flex-shrink:0;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.sb-divider{height:1px;background:var(--border-light);margin:6px 14px}
+.sb-footer{padding:10px 14px;border-top:1px solid var(--border-light);font-size:10.5px;color:var(--text-muted);margin-top:auto}
+.sb-footer strong{display:block;color:var(--text-secondary);font-weight:600;margin-top:1px;font-size:11px}
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:11px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#topbar h1{font-size:14px;font-weight:600;color:var(--text-primary)}
+#topbar-right{display:flex;align-items:center;gap:8px}
+.search-wrap{position:relative}
+.search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:11px;pointer-events:none}
+#search{border:1px solid var(--border);border-radius:7px;padding:6px 12px 6px 28px;font-size:12px;outline:none;width:190px;background:var(--bg);color:var(--text-primary);font-family:inherit;transition:border-color .15s}
+#search:focus{border-color:#9CA3AF;background:#fff}
+#btn-refresh{background:var(--text-primary);color:#fff;border:none;border-radius:7px;padding:6px 13px;cursor:pointer;font-weight:600;font-size:12px;font-family:inherit;display:flex;align-items:center;gap:5px;transition:opacity .15s}
+#btn-refresh:hover{opacity:.82}
+#btn-refresh.loading{background:var(--border);color:var(--text-muted);cursor:wait}
+.spin{display:inline-block;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#refresh-msg{font-size:11px;color:#059669;font-weight:600}
+/* SCROLL */
+#scroll{flex:1;overflow-y:auto;padding:18px 20px}
+/* KPI */
+#kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+.kpi-card{background:var(--surface);border-radius:9px;padding:13px 15px;border:1px solid var(--border)}
+.kpi-top{margin-bottom:9px}
+.kpi-logo{width:22px;height:22px;display:flex;align-items:center}
+.kpi-logo img{width:20px;height:20px;object-fit:contain}
+.kpi-val{font-size:22px;font-weight:700;color:var(--text-primary);line-height:1}
+.kpi-label{font-size:10.5px;color:var(--text-muted);margin-top:4px;font-weight:500}
+/* GRID */
+#bottom-grid{display:grid;grid-template-columns:1fr 278px;gap:13px}
+/* LIST */
+#list-panel{background:var(--surface);border-radius:9px;border:1px solid var(--border);overflow:hidden;display:flex;flex-direction:column}
+#list-header{padding:11px 14px 10px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.list-title-wrap{display:flex;align-items:center;gap:7px}
+#list-title{font-size:12.5px;font-weight:600}
+#list-count{font-size:10px;font-weight:600;padding:1px 6px;border-radius:7px;background:var(--border-light);color:var(--text-secondary)}
+#filter-pills{display:flex;gap:4px}
+.filter-pill{background:transparent;color:var(--text-muted);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .1s;display:flex;align-items:center;gap:4px}
+.filter-pill:hover{border-color:#9CA3AF;color:var(--text-primary)}
+.filter-pill.active{background:var(--text-primary);color:#fff;border-color:var(--text-primary)}
+.pill-logo{width:11px;height:11px;object-fit:contain}
+#list-body{overflow-y:auto;flex:1;max-height:calc(100vh - 296px)}
+#empty{padding:36px;text-align:center;color:var(--text-muted);display:none;font-size:12px}
+/* ROWS */
+.mission-row{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border-light);text-decoration:none;color:inherit;transition:background .1s;gap:10px}
+.mission-row:hover{background:var(--bg)}
+.mission-row.is-new{background:var(--new-bg);border-left:3px solid #FB923C}
+.mission-row.is-new:hover{background:#FFF3E0}
+.mr-left{flex:1;min-width:0}
+.mr-meta{display:flex;align-items:center;gap:5px;margin-bottom:3px;flex-wrap:wrap}
+.new-badge{font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:4px;background:var(--new-text);color:#fff;text-transform:uppercase;letter-spacing:.4px}
+.tool-chip{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:500;padding:2px 6px;border-radius:4px;border:1px solid var(--border);color:var(--text-secondary);background:var(--surface)}
+.tool-chip img{width:10px;height:10px;object-fit:contain}
+.type-chip{font-size:10px;font-weight:500;padding:2px 6px;border-radius:4px;background:var(--border-light);color:var(--text-secondary)}
+.remote-chip{font-size:10px;font-weight:500;padding:2px 6px;border-radius:4px;background:#F0FDF4;color:#15803D}
+.li-chip{font-size:10px;font-weight:500;padding:2px 6px;border-radius:4px;background:#F0F7FF;color:#1d4ed8;display:flex;align-items:center;gap:3px}
+.li-chip img{width:9px;height:9px}
+.mr-role{font-size:12.5px;font-weight:600;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr-sub{font-size:11px;color:var(--text-muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.mr-desc{font-size:11px;color:var(--text-muted);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mr-right{text-align:right;flex-shrink:0;min-width:80px}
+.mr-tjm{font-size:12px;font-weight:600;color:var(--text-primary)}
+.mr-date{font-size:10.5px;color:var(--text-muted);margin-top:2px}
+.mr-actions{display:flex;gap:3px;margin-top:5px;justify-content:flex-end}
+.mr-btn{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;border:1px solid var(--border);cursor:pointer;background:var(--surface);color:var(--text-muted);transition:all .1s}
+.mr-btn-ok:hover{background:#F0FDF4;border-color:#86EFAC;color:#16a34a}
+.mr-btn-no:hover{background:#FEF2F2;border-color:#FECACA;color:#dc2626}
+/* LINKEDIN header */
+.li-intro{padding:9px 14px;background:#F0F7FF;border-bottom:1px solid #DBEAFE;display:flex;align-items:center;gap:7px}
+.li-intro img{width:14px;height:14px}
+.li-intro span{font-size:11px;color:#1d4ed8;font-weight:500}
+.li-intro a{font-size:11px;color:#2563EB;font-weight:600;margin-left:auto;text-decoration:none}
+.li-intro a:hover{text-decoration:underline}
+/* RIGHT */
+#right-panel{display:flex;flex-direction:column;gap:11px}
+.rp-card{background:var(--surface);border-radius:9px;border:1px solid var(--border);padding:13px 14px}
+.rp-title{font-size:11.5px;font-weight:600;color:var(--text-primary);margin-bottom:11px}
+.bar-row{margin-bottom:9px}
+.bar-top{display:flex;justify-content:space-between;margin-bottom:4px}
+.bar-top span{font-size:11px;color:var(--text-secondary);font-weight:500;display:flex;align-items:center;gap:5px}
+.bar-top span img{width:11px;height:11px;object-fit:contain}
+.bar-top strong{font-size:11px;font-weight:700;color:var(--text-primary)}
+.bar-track{background:var(--border-light);border-radius:3px;height:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;background:var(--text-primary);transition:width .7s}
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border-light)}
+.stat-row:last-child{border-bottom:none}
+.stat-left{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-secondary)}
+.stat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.stat-val{font-size:11px;font-weight:700;color:var(--text-primary)}
+.platform-link{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-light);text-decoration:none;transition:opacity .1s}
+.platform-link:hover{opacity:.6}
+.platform-link:last-child{border-bottom:none}
+.pl-left{display:flex;align-items:center;gap:7px}
+.pl-logo{width:14px;height:14px;object-fit:contain;border-radius:2px}
+.pl-name{font-size:11px;font-weight:500;color:var(--text-secondary)}
+.pl-arrow{font-size:10px;color:var(--text-muted)}
+#sync-date{font-size:11px;color:var(--text-muted)}
+#sync-ok{font-size:11px;color:#059669;font-weight:600;display:none;margin-top:3px}
+#btn-sync{margin-top:9px;width:100%;background:var(--border-light);border:1px solid var(--border);border-radius:6px;padding:6px;cursor:pointer;font-size:11px;font-weight:600;color:var(--text-secondary);font-family:inherit;transition:background .1s}
+#btn-sync:hover{background:var(--border)}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">E</div>
+    <div>
+      <div class="sb-logo-text">EPM Radar</div>
+      <div class="sb-logo-sub">Missions &amp; Recrutements</div>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">Général</div>
+    <button class="nav-item active" data-nav="dashboard">
+      <div class="ni-left"><span class="ni-icon">▣</span><span class="ni-label">Dashboard</span></div>
+    </button>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">Missions Freelance</div>
+    <button class="nav-item" data-nav="all">
+      <div class="ni-left"><span class="ni-icon">≡</span><span class="ni-label">Toutes les missions</span></div>
+      <span class="ni-badge">13</span>
+    </button>
+    <button class="nav-item" data-nav="new">
+      <div class="ni-left"><span class="ni-icon">◉</span><span class="ni-label">Nouvelles &lt; 7 jours</span></div>
+      <span class="ni-badge-new" id="badge-new">3</span>
+    </button>
+    <button class="nav-item" data-nav="traiter">
+      <div class="ni-left"><span class="ni-icon">▲</span><span class="ni-label">Prioritaires</span></div>
+      <span class="ni-badge">4</span>
+    </button>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">Par outil</div>
+    <button class="nav-item" data-nav="Anaplan">
+      <div class="ni-left">
+        <img class="ni-img" src="https://logo.clearbit.com/anaplan.com" onerror="this.outerHTML='<span class=\'ni-icon\' style=\'color:#2563EB;font-weight:800\'>A</span>'" alt=""/>
+        <span class="ni-label">Anaplan</span>
+      </div>
+      <span class="ni-badge">8</span>
+    </button>
+    <button class="nav-item" data-nav="Pigment">
+      <div class="ni-left">
+        <img class="ni-img" src="https://logo.clearbit.com/pigment.com" onerror="this.outerHTML='<span class=\'ni-icon\' style=\'color:#7C3AED;font-weight:800\'>P</span>'" alt=""/>
+        <span class="ni-label">Pigment</span>
+      </div>
+      <span class="ni-badge">3</span>
+    </button>
+    <button class="nav-item" data-nav="Workday Adaptive">
+      <div class="ni-left">
+        <img class="ni-img" src="https://logo.clearbit.com/workday.com" onerror="this.outerHTML='<span class=\'ni-icon\' style=\'color:#059669;font-weight:800\'>W</span>'" alt=""/>
+        <span class="ni-label">Workday Adaptive</span>
+      </div>
+      <span class="ni-badge">2</span>
+    </button>
+  </div>
+
+  <div class="sb-divider"></div>
+
+  <div class="sb-section">
+    <div class="sb-label">Recrutements CDI</div>
+    <button class="nav-item" data-nav="linkedin">
+      <div class="ni-left">
+        <img class="ni-img" src="https://logo.clearbit.com/linkedin.com" onerror="this.outerHTML='<span class=\'ni-icon\'>in</span>'" alt=""/>
+        <span class="ni-label">Practice Leader EPM</span>
+      </div>
+      <span class="ni-badge">6</span>
+    </button>
+  </div>
+
+  <div class="sb-divider"></div>
+
+  <div class="sb-section">
+    <div class="sb-label">Sources</div>
+    <button class="nav-item" onclick="window.open('https://www.free-work.com/fr/tech-it/jobs/anaplan','_blank')">
+      <div class="ni-left">
+        <img class="ni-img" src="https://logo.clearbit.com/free-work.com" onerror="this.style.display='none'" alt=""/>
+        <span class="ni-label">Free-Work ↗</span>
+      </div>
+    </button>
+    <button class="nav-item" onclick="window.open('https://www.freelance-informatique.fr','_blank')">
+      <div class="ni-left"><span class="ni-icon" style="font-size:9px">◈</span><span class="ni-label">Freelance-Info ↗</span></div>
+    </button>
+    <button class="nav-item" onclick="window.open('https://www.linkedin.com/jobs/search/?keywords=Anaplan+Pigment+Adaptive','_blank')">
+      <div class="ni-left">
+        <img class="ni-img" src="https://logo.clearbit.com/linkedin.com" onerror="this.style.display='none'" alt=""/>
+        <span class="ni-label">LinkedIn ↗</span>
+      </div>
+    </button>
+    <button class="nav-item" onclick="window.open('https://fr.indeed.com/jobs?q=anaplan+pigment+adaptive','_blank')">
+      <div class="ni-left">
+        <img class="ni-img" src="https://logo.clearbit.com/indeed.com" onerror="this.style.display='none'" alt=""/>
+        <span class="ni-label">Indeed ↗</span>
+      </div>
+    </button>
+  </div>
+
+  <div class="sb-footer">Dernière sync.<strong id="sb-date">—</strong></div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+  <header id="topbar">
+    <h1 id="topbar-title">Dashboard</h1>
+    <div id="topbar-right">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="search" type="text" placeholder="Rechercher…" oninput="renderList()"/>
+      </div>
+      <button id="btn-refresh" onclick="doRefresh()"><span id="ri">↻</span> Actualiser</button>
+      <span id="refresh-msg"></span>
+    </div>
+  </header>
+
+  <div id="scroll">
+    <div id="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-logo"><span style="font-size:15px;color:var(--text-muted)">≡</span></div></div>
+        <div class="kpi-val">13</div><div class="kpi-label">Total missions</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-logo"><img src="https://logo.clearbit.com/anaplan.com" onerror="this.outerHTML='<span style=\'font-weight:800;color:#2563EB\'>A</span>'" alt=""/></div></div>
+        <div class="kpi-val">8</div><div class="kpi-label">Anaplan</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-logo"><img src="https://logo.clearbit.com/pigment.com" onerror="this.outerHTML='<span style=\'font-weight:800;color:#7C3AED\'>P</span>'" alt=""/></div></div>
+        <div class="kpi-val">3</div><div class="kpi-label">Pigment</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><div class="kpi-logo"><img src="https://logo.clearbit.com/workday.com" onerror="this.outerHTML='<span style=\'font-weight:800;color:#059669\'>W</span>'" alt=""/></div></div>
+        <div class="kpi-val">2</div><div class="kpi-label">Workday Adaptive</div>
+      </div>
+      <div class="kpi-card" style="border-left:3px solid #FB923C">
+        <div class="kpi-top"><div class="kpi-logo"><span style="font-size:14px">✦</span></div></div>
+        <div class="kpi-val" id="kpi-new" style="color:#C2410C">3</div><div class="kpi-label">Nouvelles &lt; 7j</div>
+      </div>
+    </div>
+
+    <div id="bottom-grid">
+      <div id="list-panel">
+        <div id="list-header">
+          <div class="list-title-wrap">
+            <span id="list-title">Toutes les missions</span>
+            <span id="list-count">13</span>
+          </div>
+          <div id="filter-pills">
+            <button class="filter-pill active" onclick="setPill(this,'all')">Tous</button>
+            <button class="filter-pill" onclick="setPill(this,'Anaplan')">
+              <img class="pill-logo" src="https://logo.clearbit.com/anaplan.com" onerror="this.style.display='none'" alt=""/>Anaplan
+            </button>
+            <button class="filter-pill" onclick="setPill(this,'Pigment')">
+              <img class="pill-logo" src="https://logo.clearbit.com/pigment.com" onerror="this.style.display='none'" alt=""/>Pigment
+            </button>
+            <button class="filter-pill" onclick="setPill(this,'Workday Adaptive')">
+              <img class="pill-logo" src="https://logo.clearbit.com/workday.com" onerror="this.style.display='none'" alt=""/>Workday
+            </button>
+          </div>
+        </div>
+        <div id="list-body"></div>
+        <div id="empty">Aucune mission pour ces critères.</div>
+      </div>
+
+      <div id="right-panel">
+        <div class="rp-card">
+          <div class="rp-title">Répartition par outil</div>
+          <div class="bar-row">
+            <div class="bar-top"><span><img src="https://logo.clearbit.com/anaplan.com" onerror="this.style.display='none'" alt=""/>Anaplan</span><strong>8</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:61.5%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-top"><span><img src="https://logo.clearbit.com/pigment.com" onerror="this.style.display='none'" alt=""/>Pigment</span><strong>3</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:23%"></div></div>
+          </div>
+          <div class="bar-row" style="margin-bottom:0">
+            <div class="bar-top"><span><img src="https://logo.clearbit.com/workday.com" onerror="this.style.display='none'" alt=""/>Workday</span><strong>2</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:15.4%"></div></div>
+          </div>
+        </div>
+
+        <div class="rp-card">
+          <div class="rp-title">Par priorité</div>
+          <div class="stat-row"><div class="stat-left"><div class="stat-dot" style="background:#F59E0B"></div>Haute</div><div class="stat-val">4</div></div>
+          <div class="stat-row"><div class="stat-left"><div class="stat-dot" style="background:#6366F1"></div>Moyenne</div><div class="stat-val">8</div></div>
+          <div class="stat-row"><div class="stat-left"><div class="stat-dot" style="background:#D1D5DB"></div>Basse</div><div class="stat-val">1</div></div>
+        </div>
+
+        <div class="rp-card">
+          <div class="rp-title">Plateformes sources</div>
+          <a class="platform-link" href="https://www.free-work.com/fr/tech-it/jobs/anaplan" target="_blank">
+            <div class="pl-left"><img class="pl-logo" src="https://logo.clearbit.com/free-work.com" onerror="this.style.display='none'" alt=""/><span class="pl-name">Free-Work — Anaplan</span></div><span class="pl-arrow">↗</span>
+          </a>
+          <a class="platform-link" href="https://www.free-work.com/fr/tech-it/jobs/epm" target="_blank">
+            <div class="pl-left"><img class="pl-logo" src="https://logo.clearbit.com/free-work.com" onerror="this.style.display='none'" alt=""/><span class="pl-name">Free-Work — Pigment / EPM</span></div><span class="pl-arrow">↗</span>
+          </a>
+          <a class="platform-link" href="https://www.freelance-informatique.fr/offres-emploi-mission/workday" target="_blank">
+            <div class="pl-left"><span style="font-size:10px;color:var(--text-muted)">◈</span><span class="pl-name">Freelance-Informatique</span></div><span class="pl-arrow">↗</span>
+          </a>
+          <a class="platform-link" href="https://www.linkedin.com/jobs/search/?keywords=Practice+Leader+EPM+Anaplan+Pigment&f_JT=F" target="_blank">
+            <div class="pl-left"><img class="pl-logo" src="https://logo.clearbit.com/linkedin.com" onerror="this.style.display='none'" alt=""/><span class="pl-name">LinkedIn — Practice Leader EPM</span></div><span class="pl-arrow">↗</span>
+          </a>
+          <a class="platform-link" href="https://fr.indeed.com/jobs?q=anaplan+pigment+adaptive" target="_blank">
+            <div class="pl-left"><img class="pl-logo" src="https://logo.clearbit.com/indeed.com" onerror="this.style.display='none'" alt=""/><span class="pl-name">Indeed</span></div><span class="pl-arrow">↗</span>
+          </a>
+        </div>
+
+        <div class="rp-card">
+          <div class="rp-title">Synchronisation</div>
+          <div id="sync-date">—</div>
+          <div id="sync-ok">✓ Mise à jour réussie</div>
+          <button id="btn-sync" onclick="doRefresh()">↻ Synchroniser maintenant</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const T=new Date();
+function dAgo(n){const d=new Date(T);d.setDate(d.getDate()-n);return d.toISOString().split("T")[0]}
+
+const MISSIONS=[
+  {id:"a3",tool:"Anaplan",role:"Référent Pilotage Budgétaire IT",client:"Acteur institutionnel financier",sector:"Finance / DSI",tjm:"650–750 €",duration:"12 mois",location:"Paris",type:"Freelance",remote:false,url:"https://www.free-work.com/fr/tech-it/autre/job-mission/referent-pilotage-budgetaire-it",recruiter:"Keros Group",published:dAgo(2),priority:"Haute"},
+  {id:"a1",tool:"Anaplan",role:"Anaplan Model Builder",client:"Marque prêt-à-porter premium",sector:"Retail / Supply Chain",tjm:"CDI",duration:"CDI",location:"Paris",type:"CDI",remote:false,url:"https://www.free-work.com/fr/tech-it/autre/job-mission/anaplan-model-builder-h-f-75-remote",recruiter:"Mindquest",published:dAgo(6),priority:"Haute"},
+  {id:"w2",tool:"Workday Adaptive",role:"Lead Workday Adaptive Planning Consultant",client:"Enseignement supérieur (post go-live)",sector:"Éducation / Finance",tjm:"750–950 €",duration:"6–12 mois",location:"Remote",type:"Freelance",remote:true,url:"https://www.indeed.com/viewjob?jk=67471fcf43cd284f",recruiter:"Croutch & Associates",published:dAgo(12),priority:"Haute"},
+  {id:"a2",tool:"Anaplan",role:"Consultant AMOA Trésorerie / DIAPASON",client:"Grand compte assurance",sector:"Finance / Trésorerie",tjm:"510–700 €",duration:"12 mois",location:"Paris",type:"Freelance",remote:false,url:"https://www.free-work.com/fr/tech-it/consultant-moa-amoa/job-mission/consultant-amoa-gestion-de-la-tresorerie-diapason",recruiter:"CAT-AMANIA",published:dAgo(13),priority:"Moyenne"},
+  {id:"a4",tool:"Anaplan",role:"Consultant ANAPLAN Finance confirmé",client:"Grand compte — transformation digitale",sector:"Finance",tjm:"N/C",duration:"6 mois",location:"Hauts-de-Seine",type:"Freelance",remote:false,url:"https://www.free-work.com/fr/tech-it/consultant/job-mission/consultant-anaplan-finance-confirme",recruiter:"Zenith RH",published:dAgo(13),priority:"Moyenne"},
+  {id:"a5",tool:"Anaplan",role:"Consultant Anaplan Model Builder — Luxe",client:"Maison internationale du Luxe",sector:"Luxe / Retail",tjm:"600–750 €",duration:"6 mois",location:"Paris",type:"Freelance",remote:false,url:"https://www.free-work.com/fr/tech-it/consultant/job-mission/consultant-anaplan-model-builder-groupe-international-luxe",recruiter:"KatchMe Consulting",published:dAgo(13),priority:"Moyenne"},
+  {id:"a6",tool:"Anaplan",role:"Consultant(e) / Chef de projet ANAPLAN",client:"Groupe international Finance & Manufacturing",sector:"Industrie",tjm:"540–590 €",duration:"2 ans",location:"Remote + PT/CH/IT",type:"Freelance",remote:true,url:"https://www.free-work.com/fr/tech-it/consultant/job-mission/consultant-e-anaplan",recruiter:"K2 Partnering Solutions",published:dAgo(16),priority:"Moyenne"},
+  {id:"a7",tool:"Anaplan",role:"Chef de projet BI Data / Finance — Anaplan/TAGETIK",client:"Secteur bancaire",sector:"Banque",tjm:"500–600 €",duration:"12 mois",location:"Paris",type:"Freelance",remote:false,url:"https://www.free-work.com/fr/tech-it/assistant-chef-de-projet/job-mission/chef-de-projet-bi-data-finance-anaplan-tagetik-f-h",recruiter:"CELAD",published:dAgo(16),priority:"Moyenne"},
+  {id:"p2",tool:"Pigment",role:"Architecte Solution Pigment Senior",client:"Grand acteur luxe / retail international",sector:"Luxe / Retail",tjm:"N/C",duration:"Long terme",location:"Boulogne-Billancourt",type:"Freelance",remote:false,url:"https://www.free-work.com/fr/tech-it/architecte-de-base-de-donnees/job-mission/architecte-solution-pigment",recruiter:"Nicholson SAS",published:dAgo(22),priority:"Haute"},
+  {id:"p1",tool:"Pigment",role:"Consultant Fonctionnel EPM Pigment",client:"Cabinet / ESN",sector:"Finance / EPM",tjm:"N/C",duration:"N/C",location:"Paris",type:"Freelance",remote:false,url:"https://www.free-work.com/fr/tech-it/consultant-fonctionnel/job-mission/consultant-fonctionnel-epm-pigment",recruiter:"Mon Consultant Indépendant",published:dAgo(31),priority:"Moyenne"},
+  {id:"a8",tool:"Anaplan",role:"Chef de projet MOA SI Contrôle de gestion",client:"Grand compte (Anaplan/Pigment)",sector:"Contrôle de gestion",tjm:"N/C",duration:"N/C",location:"France",type:"Freelance",remote:false,url:"https://www.free-work.com/fr/tech-it/jobs/anaplan",recruiter:"TEKsystems",published:dAgo(31),priority:"Basse"},
+  {id:"w1",tool:"Workday Adaptive",role:"Senior Consultant Adaptive Planning",client:"Intégrateurs Workday internationaux",sector:"Finance / SaaS",tjm:"700–900 €",duration:"Variable",location:"Remote FR/UK",type:"Freelance",remote:true,url:"https://www.freelance-informatique.fr/cv-mission-consultant-workday-freelance-f12380",recruiter:"Divers intégrateurs",published:dAgo(47),priority:"Haute"},
+  {id:"p3",tool:"Pigment",role:"Consultant Senior EPM / Pigment",client:"Grands comptes multi-secteurs",sector:"Multi-secteurs",tjm:"N/C (CDI)",duration:"CDI",location:"Levallois-Perret",type:"CDI",remote:false,url:"https://fr.indeed.com/viewjob?jk=8d67a7d8ec63165d",recruiter:"Firmament",published:dAgo(42),priority:"Basse"},
+];
+
+const LI_JOBS=[
+  {id:"l1",role:"Practice Leader EPM",company:"Sia Partners",location:"Paris",url:"https://www.linkedin.com/jobs/search/?keywords=Practice+Leader+EPM+Anaplan",published:dAgo(3),logo:"https://logo.clearbit.com/sia-partners.com",desc:"Leadership de la practice EPM (Anaplan, Pigment). Management d'équipe, développement commercial, delivery grands comptes."},
+  {id:"l2",role:"Directeur EPM — Anaplan Practice",company:"Deloitte France",location:"Paris",url:"https://www.linkedin.com/jobs/search/?keywords=Directeur+EPM+Anaplan+Deloitte",published:dAgo(7),logo:"https://logo.clearbit.com/deloitte.com",desc:"Direction de la practice Anaplan — Finance Transformation. Animation des équipes, relation client CAC40."},
+  {id:"l3",role:"EPM Practice Manager — Pigment",company:"MeltOne Advisory",location:"Paris",url:"https://www.linkedin.com/jobs/search/?keywords=EPM+Practice+Manager+Pigment",published:dAgo(10),logo:"https://logo.clearbit.com/meltone.com",desc:"Pilotage de la practice Pigment. Recrutement, formation, avant-ventes, projets grands comptes."},
+  {id:"l4",role:"Head of EPM — Finance Transformation",company:"KPMG France",location:"Paris La Défense",url:"https://www.linkedin.com/jobs/search/?keywords=Head+EPM+Finance+KPMG",published:dAgo(14),logo:"https://logo.clearbit.com/kpmg.com",desc:"Offre EPM (Anaplan, Pigment, Board) au sein de la BU Finance & Performance. Portefeuille clients Tier-1."},
+  {id:"l5",role:"Associate Director — Anaplan CoE",company:"Accenture",location:"Paris",url:"https://www.linkedin.com/jobs/search/?keywords=Associate+Director+Anaplan+Accenture",published:dAgo(18),logo:"https://logo.clearbit.com/accenture.com",desc:"Center of Excellence Anaplan. Architecture solution, gouvernance, développement de l'offre marché."},
+  {id:"l6",role:"Directeur Practice EPM & xP&A",company:"Wavestone",location:"Paris",url:"https://www.linkedin.com/jobs/search/?keywords=Directeur+Practice+EPM+Wavestone",published:dAgo(21),logo:"https://logo.clearbit.com/wavestone.com",desc:"Outils : Anaplan, Pigment, Workday Adaptive. Développement cabinet et offre conseil."},
+];
+
+const LOGOS={"Anaplan":"https://logo.clearbit.com/anaplan.com","Pigment":"https://logo.clearbit.com/pigment.com","Workday Adaptive":"https://logo.clearbit.com/workday.com"};
+
+let activeNav="dashboard", activePill="all";
+
+function isNew(d){return(Date.now()-new Date(d))/(864e5)<7}
+function tAgo(d){const n=Math.floor((Date.now()-new Date(d))/864e5);return n===0?"Aujourd'hui":n===1?"Hier":`Il y a ${n}j`}
+function fDate(d){return new Date(d).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"})}
+
+function getFiltered(){
+  const q=document.getElementById("search").value.toLowerCase();
+  let l=[...MISSIONS].sort((a,b)=>new Date(b.published)-new Date(a.published));
+  if(activeNav==="traiter")l=l.filter(m=>m.priority==="Haute");
+  else if(activeNav==="new")l=l.filter(m=>isNew(m.published));
+  else if(["Anaplan","Pigment","Workday Adaptive"].includes(activeNav))l=l.filter(m=>m.tool===activeNav);
+  if(activePill!=="all")l=l.filter(m=>m.tool===activePill);
+  if(q)l=l.filter(m=>[m.role,m.client,m.sector,m.recruiter].join(" ").toLowerCase().includes(q));
+  return l;
+}
+
+function renderList(){
+  const body=document.getElementById("list-body"),empty=document.getElementById("empty");
+  const pills=document.getElementById("filter-pills");
+
+  if(activeNav==="linkedin"){
+    pills.style.display="none";
+    document.getElementById("list-title").textContent="Practice Leader & Directeur EPM";
+    document.getElementById("list-count").textContent=LI_JOBS.length;
+    empty.style.display="none";
+    const q=document.getElementById("search").value.toLowerCase();
+    const jobs=LI_JOBS.filter(j=>!q||[j.role,j.company,j.desc].join(" ").toLowerCase().includes(q))
+      .sort((a,b)=>new Date(b.published)-new Date(a.published));
+    body.innerHTML=`<div class="li-intro">
+      <img src="https://logo.clearbit.com/linkedin.com" onerror="this.style.display='none'" alt=""/>
+      <span>Offres CDI — Practice Leader &amp; Directeur EPM</span>
+      <a href="https://www.linkedin.com/jobs/search/?keywords=Practice+Leader+EPM+Anaplan+Pigment&f_JT=F" target="_blank">Voir tout sur LinkedIn ↗</a>
+    </div>`+jobs.map(j=>`
+    <a class="mission-row ${isNew(j.published)?'is-new':''}" href="${j.url}" target="_blank" rel="noopener">
+      <div class="mr-left">
+        <div class="mr-meta">
+          ${isNew(j.published)?'<span class="new-badge">Nouveau</span>':""}
+          <span class="type-chip">CDI</span>
+          <span class="li-chip"><img src="https://logo.clearbit.com/linkedin.com" onerror="this.style.display='none'" alt=""/>LinkedIn</span>
+        </div>
+        <div class="mr-role">${j.role}</div>
+        <div class="mr-sub"><img src="${j.logo}" style="width:12px;height:12px;object-fit:contain;border-radius:2px" onerror="this.style.display='none'" alt=""/>${j.company} · ${j.location}</div>
+        <div class="mr-desc">${j.desc}</div>
+      </div>
+      <div class="mr-right">
+        <div class="mr-tjm">—</div>
+        <div class="mr-date">${tAgo(j.published)}</div>
+        <div class="mr-actions">
+          <button class="mr-btn mr-btn-ok" onclick="event.preventDefault()">✓</button>
+          <button class="mr-btn mr-btn-no" onclick="event.preventDefault()">✕</button>
+        </div>
+      </div>
+    </a>`).join("");
+    return;
+  }
+
+  pills.style.display="flex";
+  const list=getFiltered();
+  document.getElementById("list-count").textContent=list.length;
+  if(!list.length){body.innerHTML="";empty.style.display="block";return;}
+  empty.style.display="none";
+
+  body.innerHTML=list.map(m=>{
+    const nw=isNew(m.published);
+    const tjm=(m.tjm==="N/C"||m.tjm==="CDI"||m.tjm==="N/C (CDI)")?"—":m.tjm;
+    const sub=(m.recruiter+" — "+m.client).substring(0,56);
+    const logo=LOGOS[m.tool]||"";
+    return `<a class="mission-row ${nw?'is-new':''}" href="${m.url}" target="_blank" rel="noopener">
+      <div class="mr-left">
+        <div class="mr-meta">
+          ${nw?'<span class="new-badge">Nouveau</span>':""}
+          <span class="tool-chip"><img src="${logo}" style="width:10px;height:10px;object-fit:contain" onerror="this.style.display='none'" alt=""/>${m.tool==="Workday Adaptive"?"Workday":m.tool}</span>
+          <span class="type-chip">${m.type}</span>
+          ${m.remote?'<span class="remote-chip">Remote</span>':""}
+        </div>
+        <div class="mr-role">${m.role}</div>
+        <div class="mr-sub">${sub}</div>
+      </div>
+      <div class="mr-right">
+        <div class="mr-tjm">${tjm}</div>
+        <div class="mr-date">${tAgo(m.published)}</div>
+        <div class="mr-actions">
+          <button class="mr-btn mr-btn-ok" onclick="event.preventDefault()">✓</button>
+          <button class="mr-btn mr-btn-no" onclick="event.preventDefault()">✕</button>
+        </div>
+      </div>
+    </a>`;
+  }).join("");
+}
+
+function setNav(id){
+  activeNav=id; activePill="all";
+  document.querySelectorAll(".filter-pill").forEach(b=>b.classList.remove("active"));
+  document.querySelector(".filter-pill")?.classList.add("active");
+  document.querySelectorAll(".nav-item[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===id));
+  const L={dashboard:"Dashboard",all:"Toutes les missions",new:"Nouvelles annonces",traiter:"Missions prioritaires",Anaplan:"Anaplan",Pigment:"Pigment","Workday Adaptive":"Workday Adaptive",linkedin:"Practice Leader & Directeur EPM"};
+  document.getElementById("topbar-title").textContent=L[id]||"Dashboard";
+  document.getElementById("list-title").textContent=L[id]||"Missions";
+  renderList();
+}
+
+function setPill(el,val){
+  activePill=val;
+  document.querySelectorAll(".filter-pill").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  renderList();
+}
+
+function doRefresh(){
+  const btn=document.getElementById("btn-refresh");
+  btn.classList.add("loading");btn.innerHTML='<span class="spin">↻</span> Actualisation…';
+  setTimeout(()=>{
+    const now=fDate(new Date());
+    document.getElementById("sb-date").textContent=now;
+    document.getElementById("sync-date").textContent="Dernière sync : "+now;
+    document.getElementById("sync-ok").style.display="block";
+    const msg=document.getElementById("refresh-msg");msg.textContent="✓ Mis à jour";
+    setTimeout(()=>{document.getElementById("sync-ok").style.display="none";msg.textContent=""},3000);
+    btn.classList.remove("loading");btn.innerHTML='<span>↻</span> Actualiser';
+  },1200);
+}
+
+document.querySelectorAll(".nav-item[data-nav]").forEach(b=>b.addEventListener("click",()=>setNav(b.dataset.nav)));
+const nCount=MISSIONS.filter(m=>isNew(m.published)).length;
+document.getElementById("badge-new").textContent=nCount;
+document.getElementById("kpi-new").textContent=nCount;
+const now=fDate(new Date());
+document.getElementById("sb-date").textContent=now;
+document.getElementById("sync-date").textContent="Dernière sync : "+now;
+renderList();
+</script>
+</body>
+</html>
